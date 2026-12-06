@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ba-main-m-js02-r3
+  namespace: deployflow-test
+  labels: &id001
+    app.kubernetes.io/name: ba-main-m-js02-r3
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: c0e746fe-fd61-4263-a5c5-cdf9762c9696
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *id001
+  template:
+    metadata:
+      labels: *id001
+      annotations:
+        deployflow.io/config-sha256: e421ecdbbd6e36bc5e4acc420af1cc64e341944ba39aabb20e57c6e881435ac7
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: ba-main-m-js02-r3
+        image: ghcr.io/damibegud/m-js02-catalog-search:c1766548f2adbcc238dc03ce10cc1f3ca0ece52b
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 3202
+          name: http
+        envFrom:
+        - configMapRef:
+            name: ba-main-m-js02-r3-config
+        env: []
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: http
